@@ -2,9 +2,11 @@ package frc.sim.systems;
 
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
-import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.units.Units;
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularAcceleration;
+import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
@@ -15,20 +17,17 @@ import frc.sim.devices.MotorSim;
 public class SwerveModuleSim implements SystemSim<SwerveModuleState> {
 
     public static class Config {
-        public final DCMotor driveMotor;
+
         public final double driveMomentOfInertia;
         public final double driveToWheelGearRatio;
         public final double driveWheelRadiusMeters;
-        public final DCMotor steerMotor;
         public final double steerMomentOfInertia;
         public final double steerToWheelGearRatio;
 
-        public Config(DCMotor driveMotor, double driveMomentOfInertia, double driveToWheelGearRatio, double driveWheelRadiusMeters, DCMotor steerMotor, double steerMomentOfInertia, double steerToWheelGearRatio) {
-            this.driveMotor = driveMotor;
+        public Config(double driveMomentOfInertia, double driveToWheelGearRatio, double driveWheelRadiusMeters, double steerMomentOfInertia, double steerToWheelGearRatio) {
             this.driveMomentOfInertia = driveMomentOfInertia;
             this.driveToWheelGearRatio = driveToWheelGearRatio;
             this.driveWheelRadiusMeters = driveWheelRadiusMeters;
-            this.steerMotor = steerMotor;
             this.steerMomentOfInertia = steerMomentOfInertia;
             this.steerToWheelGearRatio = steerToWheelGearRatio;
         }
@@ -50,36 +49,31 @@ public class SwerveModuleSim implements SystemSim<SwerveModuleState> {
 
         driveSim = new DCMotorSim(
                 LinearSystemId.createDCMotorSystem(
-                        config.driveMotor,
+                        driveMotor.getAttachedMotor(),
                         config.driveMomentOfInertia,
                         config.driveToWheelGearRatio),
-                config.driveMotor
+                driveMotor.getAttachedMotor()
         );
         steerSim = new DCMotorSim(
                 LinearSystemId.createDCMotorSystem(
-                        config.steerMotor,
+                        steerMotor.getAttachedMotor(),
                         config.steerMomentOfInertia,
                         config.steerToWheelGearRatio),
-                config.steerMotor
+                steerMotor.getAttachedMotor()
         );
 
-        driveMotor.setInverted(false);
-        driveMotor.setPosition(Units.Degrees.zero());
-        driveMotor.setVelocity(Units.Degrees.per(Units.Second).zero());
-
-        steerMotor.setInverted(false);
-        steerMotor.setPosition(Units.Degrees.zero());
-        steerMotor.setVelocity(Units.Degrees.per(Units.Second).zero());
+        driveMotor.setState(Units.Degrees.zero(), Units.DegreesPerSecond.zero(), Units.DegreesPerSecondPerSecond.zero());
+        steerMotor.setState(Units.Degrees.zero(), Units.DegreesPerSecond.zero(), Units.DegreesPerSecondPerSecond.zero());
     }
 
     @Override
     public SystemOutput<SwerveModuleState> update(Voltage busVoltage, Time dt) {
         double dtSeconds = dt.in(Units.Second);
 
-        Voltage driveOutput = driveMotor.updateOutput(busVoltage, dt);
+        Voltage driveOutput = driveMotor.updateOutput(busVoltage);
         driveSim.setInputVoltage(driveOutput.in(Units.Volts));
 
-        Voltage steerOutput = steerMotor.updateOutput(busVoltage, dt);
+        Voltage steerOutput = steerMotor.updateOutput(busVoltage);
         steerSim.setInputVoltage(steerOutput.in(Units.Volts));
 
         if (driveOutput.abs(Units.Volts) < 0.001) {
@@ -92,11 +86,15 @@ public class SwerveModuleSim implements SystemSim<SwerveModuleState> {
         driveSim.update(dtSeconds);
         steerSim.update(dtSeconds);
 
-        driveMotor.setPosition(Units.Rotations.of(driveSim.getAngularPositionRotations() * config.driveToWheelGearRatio));
-        driveMotor.setVelocity(Units.RPM.of(driveSim.getAngularVelocityRPM() * config.driveToWheelGearRatio));
+        Angle drivePosition = Units.Rotations.of(driveSim.getAngularPositionRotations() * config.driveToWheelGearRatio);
+        AngularVelocity driveVelocity = Units.RPM.of(driveSim.getAngularVelocityRPM() * config.driveToWheelGearRatio);
+        AngularAcceleration driveAcceleration = Units.RotationsPerSecondPerSecond.zero();
+        driveMotor.updateState(busVoltage, dt, drivePosition, driveVelocity, driveAcceleration);
 
-        steerMotor.setPosition(Units.Rotations.of(steerSim.getAngularPositionRotations() * config.steerToWheelGearRatio));
-        steerMotor.setVelocity(Units.RPM.of(steerSim.getAngularVelocityRPM() * config.steerToWheelGearRatio));
+        Angle steerPosition = Units.Rotations.of(steerSim.getAngularPositionRotations() * config.steerToWheelGearRatio);
+        AngularVelocity steerVelocity = Units.RPM.of(steerSim.getAngularVelocityRPM() * config.steerToWheelGearRatio);
+        AngularAcceleration steerAcceleration = Units.RotationsPerSecondPerSecond.zero();
+        steerMotor.updateState(busVoltage, dt, steerPosition, steerVelocity, steerAcceleration);
 
         absEncoder.setPosition(steerSim.getAngularPosition());
 

@@ -17,6 +17,7 @@ import frc.sim.devices.MotorSim;
 public class SwerveSim implements SystemSim<SwerveSim.State> {
 
     public static class Config {
+
         public final ModuleConfig frontLeftConfig;
         public final ModuleConfig backLeftConfig;
         public final ModuleConfig frontRightConfig;
@@ -31,6 +32,7 @@ public class SwerveSim implements SystemSim<SwerveSim.State> {
     }
 
     public static class ModuleConfig {
+
         public final MotorSim driveMotor;
         public final MotorSim steerMotor;
         public final AbsEncoderSim absEncoder;
@@ -47,6 +49,7 @@ public class SwerveSim implements SystemSim<SwerveSim.State> {
     }
 
     public static class State {
+
         public final Pose2d pose;
 
         public State(Pose2d pose) {
