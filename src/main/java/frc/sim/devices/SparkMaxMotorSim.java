@@ -2,6 +2,7 @@ package frc.sim.devices;
 
 import com.revrobotics.sim.SparkLimitSwitchSim;
 import com.revrobotics.sim.SparkMaxSim;
+import com.revrobotics.spark.FeedbackSensor;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.ClosedLoopConfig;
 import edu.wpi.first.math.system.plant.DCMotor;
@@ -72,7 +73,7 @@ public class SparkMaxMotorSim implements MotorSim {
     private double getPositionConversionFactor() {
         // get user defined conversion factor so that no matter which factor is used, it will work
         if (motor.configAccessor.closedLoop.getFeedbackSensor()
-                == ClosedLoopConfig.FeedbackSensor.kAbsoluteEncoder) {
+                == FeedbackSensor.kAbsoluteEncoder) {
             return motor.configAccessor.absoluteEncoder.getPositionConversionFactor();
         } else {
             return motor.configAccessor.encoder.getPositionConversionFactor();
@@ -82,7 +83,7 @@ public class SparkMaxMotorSim implements MotorSim {
     private double getVelocityConversionFactor() {
         // get user defined conversion factor so that no matter which factor is used, it will work
         if (motor.configAccessor.closedLoop.getFeedbackSensor()
-                == ClosedLoopConfig.FeedbackSensor.kAbsoluteEncoder) {
+                == FeedbackSensor.kAbsoluteEncoder) {
             return motor.configAccessor.absoluteEncoder.getVelocityConversionFactor();
         } else {
             return motor.configAccessor.encoder.getVelocityConversionFactor();
