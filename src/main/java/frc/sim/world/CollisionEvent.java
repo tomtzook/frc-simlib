@@ -1,12 +1,14 @@
 package frc.sim.world;
 
+import frc.sim.world.shapes.Shape;
+
 public class CollisionEvent {
 
     public final Body body;
-    public final String shapeName;
+    public final Shape shape;
 
-    public CollisionEvent(Body body, String shapeName) {
+    public CollisionEvent(Body body, Shape shape) {
         this.body = body;
-        this.shapeName = shapeName;
+        this.shape = shape;
     }
 }

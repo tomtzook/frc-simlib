@@ -36,6 +36,9 @@ dependencies {
     compileOnly group: 'com.ctre.phoenix', name: 'wpiapi-java', version: "$PHOENIX_V5_VERSION"
     compileOnly group: 'com.ctre.phoenix', name: 'api-java', version: "$PHOENIX_V5_VERSION"
     compileOnly group: 'com.ctre.phoenix6', name: 'wpiapi-java', version: "$PHOENIX_V6_VERSION"
+
+    implementation group: 'org.dyn4j', name: 'dyn4j', version: "5.0.2"
+    implementation group: 'org.ode4j', name: 'core', version: "0.5.4"
 }
 
 jar {

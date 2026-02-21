@@ -8,6 +8,7 @@ import frc.sim.world.Body;
 import frc.sim.world.CollisionEvent;
 import frc.sim.world.CollisionHandler;
 import frc.sim.world.World;
+import frc.sim.world.shapes.Shape;
 import org.ode4j.math.DMatrix3;
 import org.ode4j.math.DMatrix3C;
 import org.ode4j.math.DQuaternion;
@@ -16,23 +17,30 @@ import org.ode4j.ode.DBody;
 import org.ode4j.ode.OdeMath;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class OdeBody implements Body {
 
     private final DBody body;
     private final String name;
+    private final List<Shape> composingShapes;
     private final List<CollisionHandler> collisionHandlers;
 
-    public OdeBody(DBody body, String name) {
+    public OdeBody(DBody body, String name, List<Shape> composingShapes) {
         this.body = body;
         this.name = name;
+        this.composingShapes = composingShapes;
         collisionHandlers = new ArrayList<>();
     }
 
     @Override
     public String getName() {
         return name;
+    }
+
+    public List<Shape> getComposingShapes() {
+        return Collections.unmodifiableList(composingShapes);
     }
 
     @Override
